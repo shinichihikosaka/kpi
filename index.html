@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>売上KPIツリー FY2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    background: #1a1a2e;
+    min-height: 100vh;
+    overflow: auto;
+    padding: 20px;
+  }
+  h1 {
+    color: #fff;
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 16px;
+    opacity: 0.9;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .param-group {
+    background: rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ccc;
+    font-size: 12px;
+  }
+  .param-group label { white-space: nowrap; }
+  .param-group input {
+    width: 70px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid #f97316;
+    background: #2a2a3e;
+    color: #fff;
+    font-size: 12px;
+    text-align: right;
+  }
+  #tree-container {
+    position: relative;
+    width: 100%;
+    overflow-x: auto;
+  }
+  svg#tree-svg {
+    display: block;
+    margin: 0 auto;
+  }
+  .node-title {
+    font-size: 11px;
+    font-weight: bold;
+    fill: #fff;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+  }
+  .node-value {
+    font-size: 14px;
+    font-weight: 900;
+    fill: #fff;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+  }
+  .node-sub {
+    font-size: 9px;
+    fill: rgba(255,255,255,0.7);
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+  }
+  .edge {
+    fill: none;
+    stroke: rgba(249,115,22,0.5);
+    stroke-width: 1.8;
+  }
+  .tooltip {
+    position: fixed;
+    background: rgba(20,20,40,0.97);
+    border: 1px solid #f97316;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 13px;
+    pointer-events: none;
+    display: none;
+    z-index: 100;
+    max-width: 240px;
+    line-height: 1.7;
+  }
+  .summary {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .summary-card {
+    background: rgba(249,115,22,0.15);
+    border: 1px solid rgba(249,115,22,0.4);
+    border-radius: 10px;
+    padding: 10px 20px;
+    text-align: center;
+    color: #fff;
+  }
+  .summary-card .label { font-size: 11px; opacity: 0.7; margin-bottom: 4px; }
+  .summary-card .val { font-size: 20px; font-weight: 900; color: #fb923c; }
+</style>
+</head>
+<body>
+<h1>売り上げKPIツリー — FY2026目標: 6億円</h1>
+
+<div class="controls">
+  <div class="param-group">
+    <label>リード数/年</label>
+    <input type="number" id="p-lead" value="1650" step="50">社
+  </div>
+  <div class="param-group">
+    <label>提案化率</label>
+    <input type="number" id="p-prop" value="70" step="1" min="1" max="100">%
+  </div>
+  <div class="param-group">
+    <label>受注率</label>
+    <input type="number" id="p-win" value="20" step="1" min="1" max="100">%
+  </div>
+  <div class="param-group">
+    <label>契約額（新規）</label>
+    <input type="number" id="p-price-new" value="200" step="10">万円
+  </div>
+  <div class="param-group">
+    <label>更新対象社数</label>
+    <input type="number" id="p-exist" value="65" step="1">社
+  </div>
+  <div class="param-group">
+    <label>継続率</label>
+    <input type="number" id="p-ret" value="70" step="1" min="1" max="100">%
+  </div>
+  <div class="param-group">
+    <label>契約額（既存）</label>
+    <input type="number" id="p-price-exist" value="300" step="10">万円
+  </div>
+</div>
+
+<div id="tree-container">
+  <svg id="tree-svg"></svg>
+</div>
+
+<div class="summary">
+  <div class="summary-card"><div class="label">売上合計</div><div class="val" id="s-total">-</div></div>
+  <div class="summary-card"><div class="label">新規ARR</div><div class="val" id="s-new">-</div></div>
+  <div class="summary-card"><div class="label">既存ARR</div><div class="val" id="s-exist">-</div></div>
+  <div class="summary-card"><div class="label">受注社数/月</div><div class="val" id="s-orders">-</div></div>
+  <div class="summary-card"><div class="label">更新受注社数</div><div class="val" id="s-renew">-</div></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const NW = 118, NH = 58;
+const SVG_W = 1200, SVG_H = 720;
+
+function calc(p) {
+  const lead = p.lead, propR = p.prop/100, winR = p.win/100;
+  const priceNew = p.priceNew, exist = p.exist, retR = p.ret/100;
+  const priceExist = p.priceExist;
+  const proposals = Math.round(lead * propR);
+  const orders = Math.round(proposals * winR);
+  const ordersM = (orders / 12).toFixed(1);
+  const leadM = Math.round(lead / 12);
+  const activity = Math.round(2.3 * 245);
+  const newARR = orders * priceNew;
+  const churn = Math.round(exist * (1 - retR));
+  const renewOrders = exist - churn;
+  const existARR = renewOrders * priceExist;
+  const total = newARR + existARR;
+  return { lead, propR, winR, priceNew, proposals, orders, ordersM,
+           leadM, activity, newARR, exist, retR, priceExist,
+           churn, renewOrders, existARR, total };
+}
+
+function getParams() {
+  return {
+    lead: +document.getElementById('p-lead').value,
+    prop: +document.getElementById('p-prop').value,
+    win:  +document.getElementById('p-win').value,
+    priceNew: +document.getElementById('p-price-new').value,
+    exist: +document.getElementById('p-exist').value,
+    ret:  +document.getElementById('p-ret').value,
+    priceExist: +document.getElementById('p-price-exist').value,
+  };
+}
+
+function okuStr(n) { return (n/10000).toFixed(1) + '億円'; }
+function manStr(n) { return n.toLocaleString() + '万円'; }
+
+function buildNodes(v) {
+  return [
+    { id:'total',      x:55,  y:360, color:'root',  title:'売上合計',          value: okukStr(v.total),   sub:`${manStr(v.total)}`, tip:`新規ARR ＋ 既存ARR\n= ${manStr(v.newARR)} ＋ ${manStr(v.existARR)}` },
+    { id:'newARR',     x:220, y:200, color:'l1',    title:'新規ARR',            value: okukStr(v.newARR),  sub:`${manStr(v.newARR)}`, tip:`受注社数/年 × 契約金額\n= ${v.orders}社 × ${v.priceNew}万円` },
+    { id:'existARR',   x:220, y:530, color:'l1',    title:'既存ARR',            value: okukStr(v.existARR),sub:`${manStr(v.existARR)}`, tip:`更新受注社数 × 契約金額\n= ${v.renewOrders}社 × ${v.priceExist}万円` },
+    { id:'orders',     x:410, y:120, color:'l2',    title:'受注社数/年',        value: `${v.orders}社`,    sub:`${v.ordersM}社/月`, tip:`提案数 × 受注率\n= ${v.proposals}件 × ${(v.winR*100).toFixed(0)}%` },
+    { id:'priceNew',   x:410, y:290, color:'input', title:'契約金額（新規）',   value: `${v.priceNew}万円`,sub:'入力値', tip:'商品単価DR / AG の平均' },
+    { id:'renewOrd',   x:410, y:460, color:'l2',    title:'更新受注社数',        value: `${v.renewOrders}社`,sub:`チャーン ${v.churn}社`, tip:`更新対象 − チャーン\n= ${v.exist} − ${v.churn}社` },
+    { id:'priceExist', x:410, y:610, color:'input', title:'契約金額（既存）',   value: `${v.priceExist}万円`,sub:'入力値', tip:'既存顧客の平均単価' },
+    { id:'proposals',  x:620, y:70,  color:'l3',    title:'提案数/年',          value: `${v.proposals}件`, sub:'件/年', tip:`リード数 × 提案化率\n= ${v.lead}社 × ${(v.propR*100).toFixed(0)}%` },
+    { id:'winRate',    x:620, y:185, color:'input', title:'受注率',             value: `${(v.winR*100).toFixed(0)}%`, sub:'入力値', tip:'提案→受注の転換率' },
+    { id:'existCo',    x:620, y:415, color:'input', title:'更新対象社数',       value: `${v.exist}社`,     sub:'前期末', tip:'前期末の既存顧客総数' },
+    { id:'retRate',    x:620, y:510, color:'input', title:'継続率',             value: `${(v.retR*100).toFixed(0)}%`, sub:'入力値', tip:'契約継続する割合' },
+    { id:'churn',      x:620, y:610, color:'l3',    title:'チャーン社数',        value: `${v.churn}社`,     sub:'解約', tip:`更新対象 × (1−継続率)\n= ${v.exist} × ${((1-v.retR)*100).toFixed(0)}%` },
+    { id:'lead',       x:840, y:30,  color:'input', title:'リード数/年',        value: `${v.lead}社`,      sub:`${v.leadM}社/月`, tip:'年間の新規リード獲得数' },
+    { id:'propRate',   x:840, y:115, color:'input', title:'提案化率',           value: `${(v.propR*100).toFixed(0)}%`, sub:'入力値', tip:'リード → 提案の転換率' },
+    { id:'activity',   x:840, y:200, color:'ref',   title:'活動量（参考）',     value: `${v.activity}件`,  sub:'2.3件×245日', tip:'1日あたり提案件数 × 年間営業日数\n（参考指標）' },
+  ];
+}
+
+function okukStr(n) { return (n/10000).toFixed(1) + '億円'; }
+
+const EDGES = [
+  ['total','newARR'],['total','existARR'],
+  ['newARR','orders'],['newARR','priceNew'],
+  ['existARR','renewOrd'],['existARR','priceExist'],
+  ['orders','proposals'],['orders','winRate'],
+  ['renewOrd','existCo'],['renewOrd','retRate'],['renewOrd','churn'],
+  ['proposals','lead'],['proposals','propRate'],['proposals','activity'],
+];
+
+const colorMap = {
+  root:'#dc2626', l1:'#ea580c', l2:'#f97316', l3:'#c2410c',
+  input:'#4338ca', ref:'#374151'
+};
+
+function render() {
+  const v = calc(getParams());
+  const nodes = buildNodes(v);
+  const nodeMap = {};
+  nodes.forEach(n => nodeMap[n.id] = n);
+
+  const svg = document.getElementById('tree-svg');
+  svg.setAttribute('viewBox', `0 0 ${SVG_W} ${SVG_H}`);
+  svg.setAttribute('width', SVG_W);
+  svg.setAttribute('height', SVG_H);
+  svg.innerHTML = '';
+
+  // Edges
+  const edgeG = document.createElementNS('http://www.w3.org/2000/svg','g');
+  EDGES.forEach(([from, to]) => {
+    const a = nodeMap[from], b = nodeMap[to];
+    if (!a || !b) return;
+    const x1 = a.x + NW/2, y1 = a.y;
+    const x2 = b.x - NW/2, y2 = b.y;
+    const cx = (x1 + x2) / 2;
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('class','edge');
+    path.setAttribute('d',`M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}`);
+    edgeG.appendChild(path);
+  });
+  svg.appendChild(edgeG);
+
+  // Nodes
+  nodes.forEach(n => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.style.cursor = 'pointer';
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x', n.x - NW/2);
+    rect.setAttribute('y', n.y - NH/2);
+    rect.setAttribute('width', NW);
+    rect.setAttribute('height', NH);
+    rect.setAttribute('rx', 9);
+    rect.setAttribute('fill', colorMap[n.color] || '#555');
+    g.appendChild(rect);
+
+    // Highlight border for root/l1
+    if (n.color === 'root' || n.color === 'l1') {
+      const border = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      border.setAttribute('x', n.x - NW/2);
+      border.setAttribute('y', n.y - NH/2);
+      border.setAttribute('width', NW);
+      border.setAttribute('height', NH);
+      border.setAttribute('rx', 9);
+      border.setAttribute('fill', 'none');
+      border.setAttribute('stroke', 'rgba(255,255,255,0.3)');
+      border.setAttribute('stroke-width', '1.5');
+      g.appendChild(border);
+    }
+
+    const t1 = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t1.setAttribute('x', n.x); t1.setAttribute('y', n.y - 11);
+    t1.setAttribute('class','node-title'); t1.textContent = n.title;
+    g.appendChild(t1);
+
+    const t2 = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t2.setAttribute('x', n.x); t2.setAttribute('y', n.y + 7);
+    t2.setAttribute('class','node-value'); t2.textContent = n.value;
+    g.appendChild(t2);
+
+    if (n.sub) {
+      const t3 = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t3.setAttribute('x', n.x); t3.setAttribute('y', n.y + 22);
+      t3.setAttribute('class','node-sub'); t3.textContent = n.sub;
+      g.appendChild(t3);
+    }
+
+    const tip = document.getElementById('tooltip');
+    g.addEventListener('mouseenter', () => { tip.style.display = 'block'; tip.innerHTML = `<strong>${n.title}</strong><br>${(n.tip||'').replace(/\n/g,'<br>')}`; });
+    g.addEventListener('mousemove', e => { tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px'; });
+    g.addEventListener('mouseleave', () => { tip.style.display='none'; });
+    svg.appendChild(g);
+  });
+
+  // Legend
+  [['#ea580c','計算KPI'],['#4338ca','入力パラメータ'],['#374151','参考指標']].forEach(([c,label],i) => {
+    const lx = 960, ly = 20 + i*22;
+    const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x',lx); r.setAttribute('y',ly-7); r.setAttribute('width',13); r.setAttribute('height',13); r.setAttribute('rx',3); r.setAttribute('fill',c);
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',lx+17); t.setAttribute('y',ly+3); t.setAttribute('fill','#aaa'); t.setAttribute('font-size','11'); t.setAttribute('font-family','Hiragino Sans, Yu Gothic, sans-serif');
+    t.textContent = label;
+    svg.appendChild(r); svg.appendChild(t);
+  });
+
+  // Update summary cards
+  document.getElementById('s-total').textContent  = okukStr(v.total);
+  document.getElementById('s-new').textContent    = okukStr(v.newARR);
+  document.getElementById('s-exist').textContent  = okukStr(v.existARR);
+  document.getElementById('s-orders').textContent = v.ordersM + '社';
+  document.getElementById('s-renew').textContent  = v.renewOrders + '社';
+}
+
+render();
+document.querySelectorAll('.controls input').forEach(el => el.addEventListener('input', render));
+</script>
+</body>
+</html>
