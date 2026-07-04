@@ -84,6 +84,13 @@
     stroke: rgba(249,115,22,0.5);
     stroke-width: 1.8;
   }
+  .edge-label {
+    font-size: 9px;
+    fill: #fb923c;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+  }
   .tooltip {
     position: fixed;
     background: rgba(20,20,40,0.97);
@@ -118,7 +125,7 @@
 </style>
 </head>
 <body>
-<h1>売り上げKPIツリー — FY2026目標: 6億円</h1>
+<h1>売上KPIツリー — FY2026目標: 6億円</h1>
 
 <div class="controls">
   <div class="param-group">
@@ -126,11 +133,15 @@
     <input type="number" id="p-lead" value="1650" step="50">社
   </div>
   <div class="param-group">
-    <label>提案化率</label>
-    <input type="number" id="p-prop" value="70" step="1" min="1" max="100">%
+    <label>有効商談化率</label>
+    <input type="number" id="p-mtg" value="50" step="1" min="1" max="100">%
   </div>
   <div class="param-group">
-    <label>受注率</label>
+    <label>商談→提案化率</label>
+    <input type="number" id="p-prop" value="90" step="1" min="1" max="100">%
+  </div>
+  <div class="param-group">
+    <label>提案→受注率</label>
     <input type="number" id="p-win" value="20" step="1" min="1" max="100">%
   </div>
   <div class="param-group">
@@ -159,38 +170,72 @@
   <div class="summary-card"><div class="label">売上合計</div><div class="val" id="s-total">-</div></div>
   <div class="summary-card"><div class="label">新規ARR</div><div class="val" id="s-new">-</div></div>
   <div class="summary-card"><div class="label">既存ARR</div><div class="val" id="s-exist">-</div></div>
-  <div class="summary-card"><div class="label">受注社数/月</div><div class="val" id="s-orders">-</div></div>
-  <div class="summary-card"><div class="label">更新受注社数</div><div class="val" id="s-renew">-</div></div>
+  <div class="summary-card"><div class="label">有効商談/年</div><div class="val" id="s-mtg">-</div></div>
+  <div class="summary-card"><div class="label">提案数/年</div><div class="val" id="s-prop">-</div></div>
+  <div class="summary-card"><div class="label">受注社数/年</div><div class="val" id="s-orders">-</div></div>
+</div>
+
+<h1 style="margin-top:44px;">継続率 ドライバーツリー — なぜ更新されるのか</h1>
+<div id="tree2-container">
+  <svg id="tree2-svg"></svg>
+</div>
+
+<h1 style="margin-top:44px;">ユーザーサイド ファネル — スカウト納品を生む供給側KPI</h1>
+<div class="controls">
+  <div class="param-group">
+    <label>登録UU</label>
+    <input type="number" id="u-reg" value="30000" step="1000">人
+  </div>
+  <div class="param-group">
+    <label>リテンション率</label>
+    <input type="number" id="u-ret" value="40" step="1" min="1" max="100">%
+  </div>
+  <div class="param-group">
+    <label>公開率</label>
+    <input type="number" id="u-pub" value="50" step="1" min="1" max="100">%
+  </div>
+  <div class="param-group">
+    <label>スカウト送信率</label>
+    <input type="number" id="u-send" value="70" step="1" min="1" max="100">%
+  </div>
+  <div class="param-group">
+    <label>承諾率</label>
+    <input type="number" id="u-acc" value="30" step="1" min="1" max="100">%
+  </div>
+</div>
+<div id="tree3-container">
+  <svg id="tree3-svg"></svg>
 </div>
 
 <div class="tooltip" id="tooltip"></div>
 
 <script>
 const NW = 118, NH = 58;
-const SVG_W = 1200, SVG_H = 720;
+const SVG_W = 1220, SVG_H = 720;
 
 function calc(p) {
-  const lead = p.lead, propR = p.prop/100, winR = p.win/100;
+  const lead = p.lead, mtgR = p.mtg/100, propR = p.prop/100, winR = p.win/100;
   const priceNew = p.priceNew, exist = p.exist, retR = p.ret/100;
   const priceExist = p.priceExist;
-  const proposals = Math.round(lead * propR);
-  const orders = Math.round(proposals * winR);
+  const validMtg = Math.round(lead * mtgR);       // 有効商談数/年
+  const proposals = Math.round(validMtg * propR); // 提案数/年
+  const orders = Math.round(proposals * winR);    // 受注社数/年
   const ordersM = (orders / 12).toFixed(1);
   const leadM = Math.round(lead / 12);
-  const activity = Math.round(2.3 * 245);
   const newARR = orders * priceNew;
   const churn = Math.round(exist * (1 - retR));
   const renewOrders = exist - churn;
   const existARR = renewOrders * priceExist;
   const total = newARR + existARR;
-  return { lead, propR, winR, priceNew, proposals, orders, ordersM,
-           leadM, activity, newARR, exist, retR, priceExist,
+  return { lead, mtgR, propR, winR, priceNew, validMtg, proposals, orders, ordersM,
+           leadM, newARR, exist, retR, priceExist,
            churn, renewOrders, existARR, total };
 }
 
 function getParams() {
   return {
     lead: +document.getElementById('p-lead').value,
+    mtg:  +document.getElementById('p-mtg').value,
     prop: +document.getElementById('p-prop').value,
     win:  +document.getElementById('p-win').value,
     priceNew: +document.getElementById('p-price-new').value,
@@ -200,38 +245,38 @@ function getParams() {
   };
 }
 
-function okuStr(n) { return (n/10000).toFixed(1) + '億円'; }
+function okuStr(n) { return (n/10000).toFixed(2) + '億円'; }
 function manStr(n) { return n.toLocaleString() + '万円'; }
 
 function buildNodes(v) {
   return [
-    { id:'total',      x:55,  y:360, color:'root',  title:'売上合計',          value: okukStr(v.total),   sub:`${manStr(v.total)}`, tip:`新規ARR ＋ 既存ARR\n= ${manStr(v.newARR)} ＋ ${manStr(v.existARR)}` },
-    { id:'newARR',     x:220, y:200, color:'l1',    title:'新規ARR',            value: okukStr(v.newARR),  sub:`${manStr(v.newARR)}`, tip:`受注社数/年 × 契約金額\n= ${v.orders}社 × ${v.priceNew}万円` },
-    { id:'existARR',   x:220, y:530, color:'l1',    title:'既存ARR',            value: okukStr(v.existARR),sub:`${manStr(v.existARR)}`, tip:`更新受注社数 × 契約金額\n= ${v.renewOrders}社 × ${v.priceExist}万円` },
-    { id:'orders',     x:410, y:120, color:'l2',    title:'受注社数/年',        value: `${v.orders}社`,    sub:`${v.ordersM}社/月`, tip:`提案数 × 受注率\n= ${v.proposals}件 × ${(v.winR*100).toFixed(0)}%` },
-    { id:'priceNew',   x:410, y:290, color:'input', title:'契約金額（新規）',   value: `${v.priceNew}万円`,sub:'入力値', tip:'商品単価DR / AG の平均' },
-    { id:'renewOrd',   x:410, y:460, color:'l2',    title:'更新受注社数',        value: `${v.renewOrders}社`,sub:`チャーン ${v.churn}社`, tip:`更新対象 − チャーン\n= ${v.exist} − ${v.churn}社` },
-    { id:'priceExist', x:410, y:610, color:'input', title:'契約金額（既存）',   value: `${v.priceExist}万円`,sub:'入力値', tip:'既存顧客の平均単価' },
-    { id:'proposals',  x:620, y:70,  color:'l3',    title:'提案数/年',          value: `${v.proposals}件`, sub:'件/年', tip:`リード数 × 提案化率\n= ${v.lead}社 × ${(v.propR*100).toFixed(0)}%` },
-    { id:'winRate',    x:620, y:185, color:'input', title:'受注率',             value: `${(v.winR*100).toFixed(0)}%`, sub:'入力値', tip:'提案→受注の転換率' },
-    { id:'existCo',    x:620, y:415, color:'input', title:'更新対象社数',       value: `${v.exist}社`,     sub:'前期末', tip:'前期末の既存顧客総数' },
-    { id:'retRate',    x:620, y:510, color:'input', title:'継続率',             value: `${(v.retR*100).toFixed(0)}%`, sub:'入力値', tip:'契約継続する割合' },
-    { id:'churn',      x:620, y:610, color:'l3',    title:'チャーン社数',        value: `${v.churn}社`,     sub:'解約', tip:`更新対象 × (1−継続率)\n= ${v.exist} × ${((1-v.retR)*100).toFixed(0)}%` },
-    { id:'lead',       x:840, y:30,  color:'input', title:'リード数/年',        value: `${v.lead}社`,      sub:`${v.leadM}社/月`, tip:'年間の新規リード獲得数' },
-    { id:'propRate',   x:840, y:115, color:'input', title:'提案化率',           value: `${(v.propR*100).toFixed(0)}%`, sub:'入力値', tip:'リード → 提案の転換率' },
-    { id:'activity',   x:840, y:200, color:'ref',   title:'活動量（参考）',     value: `${v.activity}件`,  sub:'2.3件×245日', tip:'1日あたり提案件数 × 年間営業日数\n（参考指標）' },
+    { id:'total',      x:60,  y:360, color:'root',  title:'売上合計',          value: okuStr(v.total),    sub:`${manStr(v.total)}`, tip:`新規ARR ＋ 既存ARR\n= ${manStr(v.newARR)} ＋ ${manStr(v.existARR)}` },
+    { id:'newARR',     x:200, y:200, color:'l1',    title:'新規ARR',            value: okuStr(v.newARR),   sub:`${manStr(v.newARR)}`, tip:`受注社数/年 × 契約金額\n= ${v.orders}社 × ${v.priceNew}万円` },
+    { id:'existARR',   x:200, y:530, color:'l1',    title:'既存ARR',            value: okuStr(v.existARR), sub:`${manStr(v.existARR)}`, tip:`更新受注社数 × 契約金額\n= ${v.renewOrders}社 × ${v.priceExist}万円` },
+    { id:'orders',     x:360, y:130, color:'l2',    title:'受注社数/年',        value: `${v.orders}社`,    sub:`${v.ordersM}社/月`, tip:`提案数 × 提案→受注率\n= ${v.proposals}件 × ${(v.winR*100).toFixed(0)}%` },
+    { id:'priceNew',   x:360, y:255, color:'input', title:'契約金額（新規）',   value: `${v.priceNew}万円`,sub:'入力値', tip:'商品単価DR / AG の平均' },
+    { id:'renewOrd',   x:360, y:490, color:'l2',    title:'更新受注社数',        value: `${v.renewOrders}社`,sub:`チャーン ${v.churn}社`, tip:`更新対象 − チャーン\n= ${v.exist} − ${v.churn}社` },
+    { id:'priceExist', x:360, y:615, color:'input', title:'契約金額（既存）',   value: `${v.priceExist}万円`,sub:'入力値', tip:'既存顧客の平均単価' },
+    { id:'proposals',  x:530, y:95,  color:'l3',    title:'提案数/年',          value: `${v.proposals}件`, sub:'件/年', tip:`有効商談 × 商談→提案化率\n= ${v.validMtg}件 × ${(v.propR*100).toFixed(0)}%` },
+    { id:'winRate',    x:530, y:195, color:'input', title:'提案→受注率',        value: `${(v.winR*100).toFixed(0)}%`, sub:'入力値', tip:'提案 → 受注の転換率' },
+    { id:'existCo',    x:530, y:415, color:'input', title:'更新対象社数',       value: `${v.exist}社`,     sub:'前期末', tip:'前期末の既存顧客総数' },
+    { id:'retRate',    x:530, y:500, color:'input', title:'継続率',             value: `${(v.retR*100).toFixed(0)}%`, sub:'入力値', tip:'契約継続する割合' },
+    { id:'churn',      x:530, y:590, color:'l3',    title:'チャーン社数',        value: `${v.churn}社`,     sub:'解約', tip:`更新対象 × (1−継続率)\n= ${v.exist} × ${((1-v.retR)*100).toFixed(0)}%` },
+    { id:'validMtg',   x:710, y:75,  color:'l2',    title:'有効商談数/年',      value: `${v.validMtg}件`,  sub:'件/年', tip:`リード数 × 有効商談化率\n= ${v.lead}社 × ${(v.mtgR*100).toFixed(0)}%` },
+    { id:'propRate',   x:710, y:155, color:'input', title:'商談→提案化率',      value: `${(v.propR*100).toFixed(0)}%`, sub:'入力値', tip:'有効商談 → 提案の転換率' },
+    { id:'lead',       x:890, y:45,  color:'input', title:'リード数/年',        value: `${v.lead}社`,      sub:`${v.leadM}社/月`, tip:'年間の新規リード獲得数' },
+    { id:'mtgRate',    x:890, y:120, color:'input', title:'有効商談化率',       value: `${(v.mtgR*100).toFixed(0)}%`, sub:'入力値', tip:'リード → 有効商談の転換率' },
   ];
 }
-
-function okukStr(n) { return (n/10000).toFixed(1) + '億円'; }
 
 const EDGES = [
   ['total','newARR'],['total','existARR'],
   ['newARR','orders'],['newARR','priceNew'],
-  ['existARR','renewOrd'],['existARR','priceExist'],
   ['orders','proposals'],['orders','winRate'],
+  ['proposals','validMtg'],['proposals','propRate'],
+  ['validMtg','lead'],['validMtg','mtgRate'],
+  ['existARR','renewOrd'],['existARR','priceExist'],
   ['renewOrd','existCo'],['renewOrd','retRate'],['renewOrd','churn'],
-  ['proposals','lead'],['proposals','propRate'],['proposals','activity'],
 ];
 
 const colorMap = {
@@ -319,8 +364,8 @@ function render() {
   });
 
   // Legend
-  [['#ea580c','計算KPI'],['#4338ca','入力パラメータ'],['#374151','参考指標']].forEach(([c,label],i) => {
-    const lx = 960, ly = 20 + i*22;
+  [['#f97316','計算KPI'],['#4338ca','入力パラメータ'],['#dc2626','ゴール']].forEach(([c,label],i) => {
+    const lx = 1010, ly = 20 + i*22;
     const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
     r.setAttribute('x',lx); r.setAttribute('y',ly-7); r.setAttribute('width',13); r.setAttribute('height',13); r.setAttribute('rx',3); r.setAttribute('fill',c);
     const t = document.createElementNS('http://www.w3.org/2000/svg','text');
@@ -330,15 +375,288 @@ function render() {
   });
 
   // Update summary cards
-  document.getElementById('s-total').textContent  = okukStr(v.total);
-  document.getElementById('s-new').textContent    = okukStr(v.newARR);
-  document.getElementById('s-exist').textContent  = okukStr(v.existARR);
-  document.getElementById('s-orders').textContent = v.ordersM + '社';
-  document.getElementById('s-renew').textContent  = v.renewOrders + '社';
+  document.getElementById('s-total').textContent  = okuStr(v.total);
+  document.getElementById('s-new').textContent    = okuStr(v.newARR);
+  document.getElementById('s-exist').textContent  = okuStr(v.existARR);
+  document.getElementById('s-mtg').textContent    = v.validMtg + '件';
+  document.getElementById('s-prop').textContent   = v.proposals + '件';
+  document.getElementById('s-orders').textContent = v.orders + '社';
 }
 
 render();
 document.querySelectorAll('.controls input').forEach(el => el.addEventListener('input', render));
+</script>
+
+<script>
+// ===== 継続率 ドライバーツリー（定性・先行指標の分解）=====
+(function () {
+  const NW = 138, NH = 54;
+  const SVG_W = 1020, SVG_H = 760;
+
+  const NODES = [
+    // root
+    { id:'ret',    x:74,  y:420, c:'root',  title:'継続率',              value:'70%',        sub:'更新率', tip:'既存顧客が契約更新する割合。\n= 採用成果 × CS運用 − 外部減衰' },
+
+    // ① 採用成果ドリブン（支配変数）
+    { id:'l1',     x:246, y:171, c:'val1',  title:'① 採用成果',          value:'支配変数',   sub:'採れたか', tip:'継続の7〜8割を説明。\n顧客の採用ファネルの歩留まりそのもの' },
+    { id:'fill',   x:416, y:171, c:'val2',  title:'内定充足率',          value:'決定数÷目標',sub:'アウトカム', tip:'採用目標に対する決定（内定・入社）数の充足度。\n更新可否の最終判断材料' },
+    { id:'accept', x:600, y:45,  c:'val3',  title:'承諾率',              value:'内定→入社',  sub:'★要追加', tip:'内定辞退を防げているか。\nここが崩れると「内定は出たが採れず」で更新見送り' },
+    { id:'offerR', x:600, y:108, c:'val3',  title:'内定率',              value:'会った人の質',sub:'マッチ質', tip:'会った候補＝採用したい人か。\n「会いたい人と会えているか」の"質"' },
+    { id:'mtgR',   x:600, y:171, c:'val3',  title:'面談転換率',          value:'スカウト→面談',sub:'会える量', tip:'「会いたい人と会えているか」の"量"。\n返信から面談設定への転換' },
+    { id:'replyR', x:600, y:234, c:'val3',  title:'スカウト返信率',      value:'送信→返信',  sub:'初速', tip:'納品したスカウトが候補者に響いているか' },
+    { id:'scout',  x:600, y:297, c:'val3',  title:'スカウト納品',        value:'送信量×質',  sub:'BaseMe提供価値', tip:'「スカウトの納品ができているか」。\n要件マッチした送信量。ファネルの起点＝提供価値' },
+
+    // ② CS運用ドリブン（成果の前提）
+    { id:'l2',     x:246, y:438, c:'cs1',   title:'② CS運用',            value:'成果の前提', sub:'回せているか', tip:'成果ファネルを回すための土台' },
+    { id:'touch',  x:416, y:375, c:'cs2',   title:'CS接点維持率',        value:'定例実施率', sub:'接点頻度', tip:'「CSが接点を持ち続けているか」。\n最終接点からの経過日数も指標' },
+    { id:'onb',    x:416, y:438, c:'cs2',   title:'オンボーディング',    value:'初期価値到達',sub:'立ち上がり', tip:'初期要件すり合わせ・初回スカウト設定完了までの日数' },
+    { id:'req',    x:416, y:501, c:'cs2',   title:'要件アップデート追随',value:'条件更新',   sub:'変化対応', tip:'採用要件の変化にスカウト条件を更新できているか' },
+
+    // ③ 外部・意思決定（減衰要因）
+    { id:'l3',     x:246, y:642, c:'ext1',  title:'③ 外部・意思決定',    value:'減衰要因',   sub:'防げる/防げない', tip:'成果が出ても更新が飛ぶ理由。\n防げるものと防げないものを切り分ける' },
+    { id:'plan',   x:416, y:579, c:'ext2',  title:'採用計画 縮小/凍結',  value:'外部',       sub:'防ぎにくい', tip:'顧客側の採用計画縮小・予算凍結' },
+    { id:'kp',     x:416, y:642, c:'ext2',  title:'決裁者交代',          value:'関係リスク', sub:'多層接点でヘッジ', tip:'キーパーソン異動。\n複数レイヤーの接点で担保' },
+    { id:'roi',    x:416, y:705, c:'ext2',  title:'体感ROI/競合',        value:'1採用単価',  sub:'vs 他チャネル', tip:'他チャネル比のコスト感・競合スイッチ' },
+  ];
+
+  const EDGES = [
+    ['ret','l1'],['ret','l2'],['ret','l3'],
+    ['l1','fill'],
+    ['fill','accept'],['fill','offerR'],['fill','mtgR'],['fill','replyR'],['fill','scout'],
+    ['l2','touch'],['l2','onb'],['l2','req'],
+    ['l3','plan'],['l3','kp'],['l3','roi'],
+  ];
+
+  const colorMap = {
+    root:'#dc2626',
+    val1:'#ea580c', val2:'#f97316', val3:'#c2410c',
+    cs1:'#0e7490',  cs2:'#0891b2',
+    ext1:'#4b5563', ext2:'#6b7280',
+  };
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('tree2-svg');
+  const tip = document.getElementById('tooltip');
+  const nodeMap = {};
+  NODES.forEach(n => nodeMap[n.id] = n);
+
+  svg.setAttribute('viewBox', `0 0 ${SVG_W} ${SVG_H}`);
+  svg.setAttribute('width', SVG_W);
+  svg.setAttribute('height', SVG_H);
+
+  // Edges
+  const edgeG = document.createElementNS(NS,'g');
+  EDGES.forEach(([from,to]) => {
+    const a = nodeMap[from], b = nodeMap[to];
+    if (!a || !b) return;
+    const x1 = a.x + NW/2, y1 = a.y;
+    const x2 = b.x - NW/2, y2 = b.y;
+    const cx = (x1 + x2) / 2;
+    const path = document.createElementNS(NS,'path');
+    path.setAttribute('class','edge');
+    path.setAttribute('d',`M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}`);
+    edgeG.appendChild(path);
+  });
+  svg.appendChild(edgeG);
+
+  // Nodes
+  NODES.forEach(n => {
+    const g = document.createElementNS(NS,'g');
+    g.style.cursor = 'pointer';
+
+    const rect = document.createElementNS(NS,'rect');
+    rect.setAttribute('x', n.x - NW/2);
+    rect.setAttribute('y', n.y - NH/2);
+    rect.setAttribute('width', NW);
+    rect.setAttribute('height', NH);
+    rect.setAttribute('rx', 9);
+    rect.setAttribute('fill', colorMap[n.c] || '#555');
+    g.appendChild(rect);
+
+    if (n.c === 'root' || n.c === 'val1' || n.c === 'cs1' || n.c === 'ext1') {
+      const border = document.createElementNS(NS,'rect');
+      border.setAttribute('x', n.x - NW/2);
+      border.setAttribute('y', n.y - NH/2);
+      border.setAttribute('width', NW);
+      border.setAttribute('height', NH);
+      border.setAttribute('rx', 9);
+      border.setAttribute('fill', 'none');
+      border.setAttribute('stroke', 'rgba(255,255,255,0.3)');
+      border.setAttribute('stroke-width', '1.5');
+      g.appendChild(border);
+    }
+
+    const t1 = document.createElementNS(NS,'text');
+    t1.setAttribute('x', n.x); t1.setAttribute('y', n.y - 10);
+    t1.setAttribute('class','node-title'); t1.textContent = n.title;
+    g.appendChild(t1);
+
+    const t2 = document.createElementNS(NS,'text');
+    t2.setAttribute('x', n.x); t2.setAttribute('y', n.y + 7);
+    t2.setAttribute('class','node-value'); t2.setAttribute('style','font-size:12px;');
+    t2.textContent = n.value;
+    g.appendChild(t2);
+
+    if (n.sub) {
+      const t3 = document.createElementNS(NS,'text');
+      t3.setAttribute('x', n.x); t3.setAttribute('y', n.y + 21);
+      t3.setAttribute('class','node-sub'); t3.textContent = n.sub;
+      g.appendChild(t3);
+    }
+
+    g.addEventListener('mouseenter', () => { tip.style.display='block'; tip.innerHTML = `<strong>${n.title}</strong><br>${(n.tip||'').replace(/\n/g,'<br>')}`; });
+    g.addEventListener('mousemove', e => { tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px'; });
+    g.addEventListener('mouseleave', () => { tip.style.display='none'; });
+    svg.appendChild(g);
+  });
+
+  // Legend
+  [['#f97316','採用成果系'],['#0891b2','CS運用'],['#6b7280','外部・減衰']].forEach(([c,label],i) => {
+    const lx = 840, ly = 24 + i*22;
+    const r = document.createElementNS(NS,'rect');
+    r.setAttribute('x',lx); r.setAttribute('y',ly-7); r.setAttribute('width',13); r.setAttribute('height',13); r.setAttribute('rx',3); r.setAttribute('fill',c);
+    const t = document.createElementNS(NS,'text');
+    t.setAttribute('x',lx+17); t.setAttribute('y',ly+3); t.setAttribute('fill','#aaa'); t.setAttribute('font-size','11'); t.setAttribute('font-family','Hiragino Sans, Yu Gothic, sans-serif');
+    t.textContent = label;
+    svg.appendChild(r); svg.appendChild(t);
+  });
+})();
+</script>
+
+<script>
+// ===== ユーザーサイド ファネル（スカウト納品を生む供給側KPI）=====
+(function () {
+  const NW = 132, NH = 62;
+  const SVG_W = 1200, SVG_H = 300;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('tree3-svg');
+  const tip = document.getElementById('tooltip');
+
+  const colorMap = {
+    input:'#4338ca', mid:'#c2410c', rec:'#f97316', acc:'#ea580c', deliver:'#dc2626',
+  };
+
+  function num(id){ return +document.getElementById(id).value; }
+  function fmt(n){ return Math.round(n).toLocaleString(); }
+
+  function render() {
+    const reg = num('u-reg');
+    const ret = num('u-ret')/100, pub = num('u-pub')/100, send = num('u-send')/100, acc = num('u-acc')/100;
+    const data = reg * ret;         // データ充足UU
+    const rrec = data * pub;        // 推薦可能UU
+    const recv = rrec * send;       // スカウト受信UU
+    const accd = recv * acc;        // スカウト承諾UU（＝納品につながる有効接点）
+
+    // 各ノード（左→右の供給ファネル）
+    const nodes = [
+      { id:'reg',  x:120,  y:150, c:'input',   title:'登録UU',        value:fmt(reg)+'人',  sub:'母数', tip:'サービスに登録した学生の総数。\n供給ファネルの入口' },
+      { id:'data', x:340,  y:150, c:'mid',     title:'データ充足UU',  value:fmt(data)+'人', sub:'継続利用', tip:'登録後も使い続け、推薦に足るプロフィール/AI会話データが溜まったUU\n= 登録UU × リテンション率' },
+      { id:'rec',  x:560,  y:150, c:'rec',     title:'推薦可能UU',    value:fmt(rrec)+'人', sub:'KGI: 5,000(Tier1)', tip:'企業に推薦できる状態のUU（公開済み）\n= データ充足UU × 公開率\nKGI 2026/12末: 推薦可能Tier1 5,000人' },
+      { id:'recv', x:780,  y:150, c:'mid',     title:'スカウト受信UU',value:fmt(recv)+'人', sub:'届いた', tip:'実際に企業からスカウトが届いたUU\n= 推薦可能UU × スカウト送信率' },
+      { id:'acc',  x:1000, y:150, c:'acc',     title:'スカウト承諾UU',value:fmt(accd)+'人', sub:'有効接点', tip:'スカウトを承諾し企業と接点を持ったUU\n= スカウト受信UU × 承諾率' },
+    ];
+    // 接続先（前ツリーの「スカウト納品」へ）
+    const deliverNode = { id:'deliver', x:1000, y:250, c:'deliver', title:'→ スカウト納品', value:'有効接点', sub:'継続率ツリーへ接続', tip:'スカウト承諾UU が「スカウト納品（企業への有効接点）」になり、\n内定充足率 → 継続率 につながる' };
+
+    // 変換率ラベル（エッジ上）
+    const edges = [
+      { a:'reg',  b:'data', label:'リテンション率 '+num('u-ret')+'%' },
+      { a:'data', b:'rec',  label:'公開率 '+num('u-pub')+'%' },
+      { a:'rec',  b:'recv', label:'スカウト送信率 '+num('u-send')+'%' },
+      { a:'recv', b:'acc',  label:'承諾率 '+num('u-acc')+'%' },
+    ];
+
+    const allNodes = nodes.concat([deliverNode]);
+    const nodeMap = {};
+    allNodes.forEach(n => nodeMap[n.id] = n);
+
+    svg.setAttribute('viewBox', `0 0 ${SVG_W} ${SVG_H}`);
+    svg.setAttribute('width', SVG_W);
+    svg.setAttribute('height', SVG_H);
+    svg.innerHTML = '';
+
+    // Edges (横並びの直線 + 変換率ラベル)
+    const edgeG = document.createElementNS(NS,'g');
+    edges.forEach(e => {
+      const a = nodeMap[e.a], b = nodeMap[e.b];
+      const x1 = a.x + NW/2, x2 = b.x - NW/2, y = a.y;
+      const path = document.createElementNS(NS,'path');
+      path.setAttribute('class','edge');
+      path.setAttribute('d',`M${x1},${y} L${x2},${y}`);
+      edgeG.appendChild(path);
+      // arrow head
+      const ah = document.createElementNS(NS,'path');
+      ah.setAttribute('fill','rgba(249,115,22,0.7)');
+      ah.setAttribute('d',`M${x2},${y} l-7,-4 l0,8 z`);
+      edgeG.appendChild(ah);
+      // label
+      const lb = document.createElementNS(NS,'text');
+      lb.setAttribute('x',(x1+x2)/2); lb.setAttribute('y',y-14);
+      lb.setAttribute('class','edge-label'); lb.setAttribute('style','font-size:10px;');
+      lb.textContent = e.label;
+      edgeG.appendChild(lb);
+    });
+    // 承諾 → 納品（縦の接続）
+    (function(){
+      const a = nodeMap['acc'], b = nodeMap['deliver'];
+      const path = document.createElementNS(NS,'path');
+      path.setAttribute('class','edge');
+      path.setAttribute('style','stroke-dasharray:4 3;');
+      path.setAttribute('d',`M${a.x},${a.y+NH/2} L${b.x},${b.y-NH/2}`);
+      edgeG.appendChild(path);
+    })();
+    svg.appendChild(edgeG);
+
+    // Nodes
+    allNodes.forEach(n => {
+      const g = document.createElementNS(NS,'g');
+      g.style.cursor = 'pointer';
+      const rect = document.createElementNS(NS,'rect');
+      rect.setAttribute('x', n.x - NW/2); rect.setAttribute('y', n.y - NH/2);
+      rect.setAttribute('width', NW); rect.setAttribute('height', NH);
+      rect.setAttribute('rx', 9); rect.setAttribute('fill', colorMap[n.c] || '#555');
+      g.appendChild(rect);
+      if (n.c === 'rec' || n.c === 'deliver') {
+        const border = document.createElementNS(NS,'rect');
+        border.setAttribute('x', n.x - NW/2); border.setAttribute('y', n.y - NH/2);
+        border.setAttribute('width', NW); border.setAttribute('height', NH);
+        border.setAttribute('rx', 9); border.setAttribute('fill','none');
+        border.setAttribute('stroke','rgba(255,255,255,0.55)'); border.setAttribute('stroke-width','1.8');
+        g.appendChild(border);
+      }
+      const t1 = document.createElementNS(NS,'text');
+      t1.setAttribute('x', n.x); t1.setAttribute('y', n.y - 13);
+      t1.setAttribute('class','node-title'); t1.textContent = n.title;
+      g.appendChild(t1);
+      const t2 = document.createElementNS(NS,'text');
+      t2.setAttribute('x', n.x); t2.setAttribute('y', n.y + 6);
+      t2.setAttribute('class','node-value'); t2.textContent = n.value;
+      g.appendChild(t2);
+      if (n.sub) {
+        const t3 = document.createElementNS(NS,'text');
+        t3.setAttribute('x', n.x); t3.setAttribute('y', n.y + 22);
+        t3.setAttribute('class','node-sub'); t3.textContent = n.sub;
+        g.appendChild(t3);
+      }
+      g.addEventListener('mouseenter', () => { tip.style.display='block'; tip.innerHTML = `<strong>${n.title}</strong><br>${(n.tip||'').replace(/\n/g,'<br>')}`; });
+      g.addEventListener('mousemove', e => { tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px'; });
+      g.addEventListener('mouseleave', () => { tip.style.display='none'; });
+      svg.appendChild(g);
+    });
+
+    // 全体転換率の注記
+    const overall = reg > 0 ? (accd/reg*100) : 0;
+    const note = document.createElementNS(NS,'text');
+    note.setAttribute('x', 120); note.setAttribute('y', 250);
+    note.setAttribute('fill','#fb923c'); note.setAttribute('font-size','13'); note.setAttribute('font-weight','bold');
+    note.setAttribute('font-family','Hiragino Sans, Yu Gothic, sans-serif');
+    note.textContent = `登録→承諾 全体転換率: ${overall.toFixed(1)}%（${fmt(reg)}人 → ${fmt(accd)}人）`;
+    svg.appendChild(note);
+  }
+
+  render();
+  ['u-reg','u-ret','u-pub','u-send','u-acc'].forEach(id => document.getElementById(id).addEventListener('input', render));
+})();
 </script>
 </body>
 </html>
