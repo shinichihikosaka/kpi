@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BaseMe 事業計画モデルv4｜user起点の事業計画 説明資料</title>
+<style>
+:root { --navy:#1F3864; --ink:#0b0b0b; --ink2:#52514e; --mut:#8a8984; --line:rgba(31,56,100,.12); }
+* { box-sizing:border-box; margin:0; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  color:var(--ink); background:#f6f7fa; line-height:1.75; }
+.wrap { max-width:1000px; margin:0 auto; padding:32px 20px 64px; }
+header.hero { background:linear-gradient(135deg,#1F3864,#2E5AA8); color:#fff; border-radius:16px;
+  padding:36px 36px 30px; margin-bottom:28px; }
+header.hero h1 { font-size:24px; letter-spacing:.02em; }
+header.hero p.sub { opacity:.85; font-size:13.5px; margin-top:10px; max-width:46em; }
+.badge { display:inline-block; background:rgba(255,255,255,.16); border-radius:999px;
+  padding:2px 12px; font-size:12px; margin-bottom:14px; letter-spacing:.06em; }
+section.card { background:#fff; border-radius:14px; padding:28px 32px; margin-bottom:22px;
+  border:1px solid var(--line); }
+h2 { color:var(--navy); font-size:18px; border-left:4px solid var(--navy); padding-left:12px; margin-bottom:6px; }
+h3 { color:var(--navy); font-size:14px; margin:20px 0 8px; }
+.kicker { font-size:11px; letter-spacing:.14em; color:var(--mut); margin-bottom:4px; }
+p.summary { font-size:14.5px; color:var(--ink); background:#eef3fb; border-radius:10px;
+  padding:14px 18px; margin:12px 0 18px; }
+p.summary b { color:var(--navy); }
+.exp { font-size:13.5px; color:var(--ink2); }
+.exp li { margin-bottom:6px; }
+.exp ul { padding-left:1.3em; margin:6px 0; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:14px 0; }
+.tile { background:#f8fafd; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+.tile .tl { font-size:11.5px; color:var(--mut); }
+.tile .tv { font-size:22px; font-weight:800; color:var(--navy); margin:2px 0; }
+.tile .ts { font-size:11.5px; color:var(--ink2); }
+.legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--ink2); margin:8px 0 2px; }
+.lg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; }
+.tblwrap { overflow-x:auto; margin:10px 0; }
+table { border-collapse:collapse; width:100%; font-size:12.5px; white-space:nowrap; }
+th { background:#eef3fb; color:var(--navy); font-weight:700; padding:7px 10px; text-align:right; }
+th:first-child, td:first-child { text-align:left; position:sticky; left:0; background:#fff; }
+th:first-child { background:#eef3fb; }
+td { padding:6px 10px; border-bottom:1px solid var(--line); text-align:right; color:var(--ink); }
+.flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0; }
+.fbox { background:#eef3fb; color:var(--navy); font-size:12.5px; font-weight:700;
+  border-radius:8px; padding:8px 13px; border:1px solid var(--line); }
+.farr { color:var(--mut); font-weight:700; }
+.tl-line { border-left:3px solid var(--navy); margin:16px 0 4px 8px; padding-left:22px; }
+.ms { position:relative; padding-bottom:20px; }
+.ms::before { content:""; position:absolute; left:-29px; top:5px; width:11px; height:11px;
+  border-radius:50%; background:#fff; border:3px solid var(--navy); }
+.ms.hit::before { background:var(--navy); }
+.ms .q { font-size:12px; font-weight:800; color:var(--navy); letter-spacing:.04em; }
+.ms .t { font-size:13.5px; }
+.ms .t b { color:var(--navy); }
+.pos { color:#008300; font-weight:700; }
+.neg { color:#e34948; font-weight:700; }
+footer { font-size:11.5px; color:var(--mut); margin-top:8px; line-height:1.9; }
+footer a { color:var(--navy); }
+</style></head><body><div class="wrap">
+
+<header class="hero">
+  <div class="badge">BaseMe 事業計画モデル v4｜FY26 2Q – FY28 4Q（四半期）</div>
+  <h1>user起点の事業計画｜新卒ユーザーの体験からPLまで</h1>
+  <p class="sub">この計画は「広告でユーザーを集める」ではなく「Ken（就活AI）が学生の就活を最後まで支える」ことを起点に組んでいます。
+  学生が増え、深く使われ、データが充足すると、その先に4つのマネタイズが自動的に開く——という因果の順番でシートは上から下に並んでいます。</p>
+</header>
+
+<section class="card">
+  <div class="kicker">READING GUIDE</div>
+  <h2>この計画の読み方（user起点の因果チェーン）</h2>
+  <p class="summary"><b>サマリー：</b>すべての売上は「学生がKenを使い込むこと」から逆算されています。下の6ステップが崩れると後段の数字はすべて未達になります。逆に、前段が達成されれば後段は変数（転換率）の調整だけで届きます。</p>
+  <div class="flow">
+    <div class="fbox">① 新規登録<br><span style="font-weight:400">CPA ¥300–500</span></div><span class="farr">→</span>
+    <div class="fbox">② MAU化<br><span style="font-weight:400">リテンション80%</span></div><span class="farr">→</span>
+    <div class="fbox">③ データ充足<br><span style="font-weight:400">推薦可能UU</span></div><span class="farr">→</span>
+    <div class="fbox">④ エントリー/スカウト</div><span class="farr">→</span>
+    <div class="fbox">⑤ 内定承諾</div><span class="farr">→</span>
+    <div class="fbox">⑥ 売上4系統＋PL</div>
+  </div>
+  <ul class="exp">
+    <li>シートの<b>太字セル＝マイルストーン</b>（経営が追う到達点）、<b>赤字＝営業赤字（投資フェーズ）</b>の表現です。</li>
+    <li>黄色セルは仮置きの変数で、変更すると全体が自動再計算されます。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <div class="kicker">MILESTONES</div>
+  <h2>マイルストーン年表（シートの太字・赤字箇所）</h2>
+  <p class="summary"><b>サマリー：</b>FY26は「PMFをつくる」、FY27は「黒字化と上位校制圧」、FY28は「スケール」。投資回収の転換点は<b>2027年4-6月（FY27 2Q）</b>です。</p>
+  <div class="tl-line">
+    <div class="ms"><div class="q">2026.10-12（FY26 4Q）</div><div class="t"><b>PMF達成基準：D1/D7/D14リテンション80%・データ充足率80%</b>——マネタイズ解放の条件。ここまでは獲得を月3,000人/Qに抑えてプロダクトを磨く。</div></div>
+    <div class="ms"><div class="q">2027.1-3（FY27 1Q）</div><div class="t">獲得を9,000人/Qへ拡大。<span class="neg">営業利益 ▲1,246万円</span>＝赤字の最終四半期（累計投資の底）。</div></div>
+    <div class="ms hit"><div class="q">2027.4-6（FY27 2Q）</div><div class="t"><span class="pos">営業黒字転換 +3,120万円（利益率23.4%）</span>／<b>東大一工MAUシェア50%</b>／最高ロイヤル化率5%・バイラル係数0.5に到達。</div></div>
+    <div class="ms"><div class="q">2027.10-12（FY27 4Q）</div><div class="t"><b>MAU 40,000人・累積会員64,744人</b>／企業チャット100人超企業<b>1,000社</b>／Ken経由内定承諾<b>累積2,000人</b>（KGI: マッチング実現2,000人を達成）。</div></div>
+    <div class="ms"><div class="q">2028.1-3（FY28 1Q）</div><div class="t">上位大学群の制圧：<b>東大一工シェア80%</b>・旧帝大55%・早慶上理ICU 56%。</div></div>
+    <div class="ms hit"><div class="q">2028.10-12（FY28 4Q）</div><div class="t"><b>MAU 100,000人・累積会員219,744人</b>／四半期売上<b>12.7億円</b>・営業利益<b>6.9億円（54.5%）</b>／Ken経由内定承諾 累積8,200人。</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">SECTION A</div>
+  <h2>ユーザー獲得と規模</h2>
+  <p class="summary"><b>サマリー：</b>PMF前（FY26）は3,000人/Qに獲得を絞り、PMF達成後に9,000→50,000人/Qへ一気に踏み込む。CPAは500円から300円へ改善させ、広告費は「登録数×CPA」の連動式で管理します。</p>
+  <div class="tiles"><div class="tile"><div class="tl">新規登録（FY28 4Q）</div><div class="tv">50,000人/Q</div><div class="ts">FY26の約17倍へ段階拡大</div></div><div class="tile"><div class="tl">登録CPA</div><div class="tv">¥500 → ¥300</div><div class="ts">バイラル・AG起点で獲得効率改善</div></div><div class="tile"><div class="tl">累積会員（FY28末）</div><div class="tv">219,744人</div><div class="ts">太字マイルストーン</div></div><div class="tile"><div class="tl">MAU（FY28末）</div><div class="tv">100,000人</div><div class="ts">アクティブ率46%</div></div></div>
+  <div class="legend"><span class="lg"><i style="background:#1baf7a"></i>累積会員</span><span class="lg"><i style="background:#2a78d6"></i>MAU</span></div>
+  <svg viewBox="0 0 880 300" role="img" style="width:100%;height:auto"><line x1="56" y1="270.0" x2="864" y2="270.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="274.0" text-anchor="end" font-size="11" fill="#8a8984">0万</text><line x1="56" y1="206.0" x2="864" y2="206.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="210.0" text-anchor="end" font-size="11" fill="#8a8984">6万</text><line x1="56" y1="142.0" x2="864" y2="142.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="146.0" text-anchor="end" font-size="11" fill="#8a8984">12万</text><line x1="56" y1="78.0" x2="864" y2="78.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="82.0" text-anchor="end" font-size="11" fill="#8a8984">17万</text><line x1="56" y1="14.0" x2="864" y2="14.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="18.0" text-anchor="end" font-size="11" fill="#8a8984">23万</text><text x="56.0" y="292" text-anchor="middle" font-size="10" fill="#8a8984">26/4-6</text><text x="217.6" y="292" text-anchor="middle" font-size="10" fill="#8a8984">26/10-12</text><text x="379.2" y="292" text-anchor="middle" font-size="10" fill="#8a8984">27/4-6</text><text x="540.8" y="292" text-anchor="middle" font-size="10" fill="#8a8984">27/10-12</text><text x="702.4" y="292" text-anchor="middle" font-size="10" fill="#8a8984">28/4-6</text><text x="864.0" y="292" text-anchor="middle" font-size="10" fill="#8a8984">28/10-12</text><polyline points="56.0,264.7 136.8,261.4 217.6,258.0 298.4,248.0 379.2,231.3 460.0,214.6 540.8,197.9 621.6,170.1 702.4,131.2 783.2,81.1 864.0,25.4" fill="none" stroke="#1baf7a" stroke-width="2"/><circle cx="56.0" cy="264.7" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY26 2Q: 4,744人</title></circle><circle cx="136.8" cy="261.4" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY26 3Q: 7,744人</title></circle><circle cx="217.6" cy="258.0" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY26 4Q: 10,744人</title></circle><circle cx="298.4" cy="248.0" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY27 1Q: 19,744人</title></circle><circle cx="379.2" cy="231.3" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY27 2Q: 34,744人</title></circle><circle cx="460.0" cy="214.6" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY27 3Q: 49,744人</title></circle><circle cx="540.8" cy="197.9" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY27 4Q: 64,744人</title></circle><circle cx="621.6" cy="170.1" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY28 1Q: 89,744人</title></circle><circle cx="702.4" cy="131.2" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY28 2Q: 124,744人</title></circle><circle cx="783.2" cy="81.1" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY28 3Q: 169,744人</title></circle><circle cx="864.0" cy="25.4" r="4" fill="#1baf7a" stroke="#fff" stroke-width="2"><title>累積会員 FY28 4Q: 219,744人</title></circle><text x="864" y="17.4" text-anchor="end" font-size="11" font-weight="700" fill="#1baf7a">累積会員 22.0万人</text><polyline points="56.0,266.9 136.8,264.9 217.6,262.9 298.4,256.9 379.2,246.8 460.0,236.6 540.8,225.5 621.6,203.2 702.4,181.0 783.2,169.8 864.0,158.7" fill="none" stroke="#2a78d6" stroke-width="2"/><circle cx="56.0" cy="266.9" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY26 2Q: 2,800人</title></circle><circle cx="136.8" cy="264.9" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY26 3Q: 4,600人</title></circle><circle cx="217.6" cy="262.9" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY26 4Q: 6,400人</title></circle><circle cx="298.4" cy="256.9" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY27 1Q: 11,800人</title></circle><circle cx="379.2" cy="246.8" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY27 2Q: 20,800人</title></circle><circle cx="460.0" cy="236.6" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY27 3Q: 30,000人</title></circle><circle cx="540.8" cy="225.5" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY27 4Q: 40,000人</title></circle><circle cx="621.6" cy="203.2" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY28 1Q: 60,000人</title></circle><circle cx="702.4" cy="181.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY28 2Q: 80,000人</title></circle><circle cx="783.2" cy="169.8" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY28 3Q: 90,000人</title></circle><circle cx="864.0" cy="158.7" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>MAU FY28 4Q: 100,000人</title></circle><text x="864" y="150.7" text-anchor="end" font-size="11" font-weight="700" fill="#2a78d6">MAU 10.0万人</text></svg>
+  <div class="tblwrap"><table><thead><tr><th>指標</th><th>FY26 2Q</th><th>FY26 4Q</th><th>FY27 2Q</th><th>FY27 4Q</th><th>FY28 1Q</th><th>FY28 4Q</th></tr></thead><tbody><tr><td>新規登録（人/Q）</td><td>3,000</td><td>3,000</td><td>15,000</td><td>15,000</td><td>25,000</td><td>50,000</td></tr><tr><td>登録CPA（円）</td><td>500</td><td>500</td><td>500</td><td>300</td><td>300</td><td>300</td></tr><tr><td>広告費（万円/Q）</td><td>150</td><td>150</td><td>750</td><td>450</td><td>750</td><td>1,500</td></tr><tr><td>累積会員数</td><td>4,744</td><td>10,744</td><td>34,744</td><td>64,744</td><td>89,744</td><td>219,744</td></tr><tr><td>MAU</td><td>2,800</td><td>6,400</td><td>20,800</td><td>40,000</td><td>60,000</td><td>100,000</td></tr></tbody></table></div>
+  <ul class="exp">
+    <li><b>説明：</b>獲得の踏み込みタイミングがこの計画の最大の意思決定です。リテンション80%（B節）を確認してからアクセルを踏むため、広告費の無駄撃ちが構造的に起きにくい設計になっています。</li>
+    <li>バイラル経由登録（バイラル係数0.1→0.5）とAI Agent起点の登録（重複排除後）は参考値として別行で管理し、実際のCPA低減ドライバーとして機能します。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <div class="kicker">SECTION A-2</div>
+  <h2>大学群別シェア（四角戦略：上位校から攻略）</h2>
+  <p class="summary"><b>サマリー：</b>母数の小さい東大一工（年5,000人）から順に染めていき、FY28 1Qに<b>東大一工80%・旧帝55%・早慶上理56%</b>へ。上位校での圧倒的シェアが、企業への営業力（Tier1学生の独占供給）の源泉になります。</p>
+  <div class="tblwrap"><table><thead><tr><th>大学群シェア</th><th>FY26 2Q</th><th>FY26 4Q</th><th>FY27 2Q</th><th>FY27 4Q</th><th>FY28 1Q</th><th>FY28 4Q</th></tr></thead><tbody><tr><td>東大・一橋・東工大（÷5,000人）</td><td>4%</td><td>14%</td><td>50%</td><td>74%</td><td>80%</td><td>80%</td></tr><tr><td>旧帝大6校（÷20,000人）</td><td>2%</td><td>6%</td><td>22%</td><td>45%</td><td>55%</td><td>85%</td></tr><tr><td>早慶上理ICU（÷25,000人）</td><td>2%</td><td>5%</td><td>22%</td><td>40%</td><td>56%</td><td>100%</td></tr><tr><td>国公立・MARCH上位（÷100,000人）</td><td>0.4%</td><td>1.1%</td><td>4.5%</td><td>7.2%</td><td>9.5%</td><td>27.2%</td></tr></tbody></table></div>
+  <ul class="exp">
+    <li><b>説明：</b>東大一工シェア50%（FY27 2Q・太字）は「Tier1学生の過半数がKenを使っている」状態で、スカウト商品の営業を根本から変えるマイルストーンです。</li>
+    <li>下位の大学群ほど母数が大きいため、シェアが低くてもMAUの絶対数は伸びます（Tier D含む合計がMAUに一致するよう検算行あり）。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <div class="kicker">SECTION B</div>
+  <h2>プロダクト深度（PMF判定）</h2>
+  <p class="summary"><b>サマリー：</b>この計画のゲートキーパー。<b>D1/D7/D14リテンション80%とデータ充足率80%をFY26 4Qまでに達成</b>できなければ、以降の獲得拡大もマネタイズも開始しない、という規律を数字で明文化しています。</p>
+  <div class="tiles"><div class="tile"><div class="tl">リテンション目標</div><div class="tv">40% → 80%</div><div class="ts">FY26 4Qに到達・以降維持（太字）</div></div><div class="tile"><div class="tl">データ充足率</div><div class="tv">20% → 80%</div><div class="ts">推薦可能UUの供給源</div></div><div class="tile"><div class="tl">データ充足UU（FY28末）</div><div class="tv">80,000人</div><div class="ts">スカウト・ファネルの母集団</div></div><div class="tile"><div class="tl">企業チャット100人超</div><div class="tv">1,000社</div><div class="ts">FY27 4Q（太字）＝営業リード源</div></div></div>
+  <div class="tblwrap"><table><thead><tr><th>指標</th><th>FY26 2Q</th><th>FY26 4Q</th><th>FY27 2Q</th><th>FY27 4Q</th><th>FY28 1Q</th><th>FY28 4Q</th></tr></thead><tbody><tr><td>D1/D7/D14リテンション</td><td>40%</td><td>80%</td><td>80%</td><td>80%</td><td>80%</td><td>80%</td></tr><tr><td>D30リテンション</td><td>20%</td><td>55%</td><td>65%</td><td>65%</td><td>65%</td><td>65%</td></tr><tr><td>データ充足率（MAU比）</td><td>20%</td><td>80%</td><td>80%</td><td>80%</td><td>80%</td><td>80%</td></tr><tr><td>データ充足UU（人）</td><td>560</td><td>5,120</td><td>16,640</td><td>32,000</td><td>48,000</td><td>80,000</td></tr><tr><td>企業チャット100人超（社）</td><td>2</td><td>25</td><td>220</td><td>1,000</td><td>1,600</td><td>4,000</td></tr></tbody></table></div>
+  <ul class="exp">
+    <li><b>説明：</b>直近実績（2026/4-6月・月次シートに記録）はD7が32→49%と上昇中で、80%はプロダクト改善のストレッチ目標です。</li>
+    <li>「企業チャットを100人以上の学生が使っている企業」は採用意向の強いシグナルで、C節のドアノック営業のリード母数に直結します。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <div class="kicker">SECTION C</div>
+  <h2>マネタイズ（4系統）</h2>
+  <p class="summary"><b>サマリー：</b>売上はすべてデータ充足UUから逆算される4系統。<b>FY28 4Qには四半期12.7億円</b>のうちスカウト前課金3.4億・AI Agentドアノック6.2億・成果報酬3.0億が柱になります。既存事業（役務収益）は縮退を織り込み済みです。</p>
+  <div class="legend"><span class="lg"><i style="background:#2a78d6"></i>スカウト前課金</span><span class="lg"><i style="background:#1baf7a"></i>AI Agentドアノック</span><span class="lg"><i style="background:#eda100"></i>user課金</span><span class="lg"><i style="background:#4a3aa7"></i>成果報酬</span><span class="lg"><i style="background:#b8b6ae"></i>既存事業（縮退）</span></div>
+  <svg viewBox="0 0 880 320" role="img" style="width:100%;height:auto"><line x1="56" y1="290.0" x2="864" y2="290.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="294.0" text-anchor="end" font-size="11" fill="#8a8984">0億</text><line x1="56" y1="221.0" x2="864" y2="221.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="225.0" text-anchor="end" font-size="11" fill="#8a8984">3億</text><line x1="56" y1="152.0" x2="864" y2="152.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="156.0" text-anchor="end" font-size="11" fill="#8a8984">7億</text><line x1="56" y1="83.0" x2="864" y2="83.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="87.0" text-anchor="end" font-size="11" fill="#8a8984">10億</text><line x1="56" y1="14.0" x2="864" y2="14.0" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="48" y="18.0" text-anchor="end" font-size="11" fill="#8a8984">14億</text><rect x="70.0" y="289.6" width="45.5" height="0.0" fill="#2a78d6" rx="2"><title>スカウト前課金 FY26 2Q: 216万円</title></rect><rect x="70.0" y="281.1" width="45.5" height="6.4" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY26 2Q: 4,194万円</title></rect><text x="92.7" y="312" text-anchor="middle" font-size="10" fill="#8a8984">26/4-6</text><rect x="143.4" y="287.9" width="45.5" height="0.1" fill="#2a78d6" rx="2"><title>スカウト前課金 FY26 3Q: 1,026万円</title></rect><rect x="143.4" y="287.7" width="45.5" height="0.0" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY26 3Q: 123万円</title></rect><rect x="143.4" y="280.9" width="45.5" height="4.7" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY26 3Q: 3,355万円</title></rect><rect x="216.9" y="286.1" width="45.5" height="1.9" fill="#2a78d6" rx="2"><title>スカウト前課金 FY26 4Q: 1,944万円</title></rect><rect x="216.9" y="285.6" width="45.5" height="0.0" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY26 4Q: 246万円</title></rect><rect x="216.9" y="280.2" width="45.5" height="3.4" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY26 4Q: 2,684万円</title></rect><text x="239.6" y="312" text-anchor="middle" font-size="10" fill="#8a8984">26/10-12</text><rect x="290.3" y="281.3" width="45.5" height="6.7" fill="#2a78d6" rx="2"><title>スカウト前課金 FY27 1Q: 4,320万円</title></rect><rect x="290.3" y="279.8" width="45.5" height="0.0" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY27 1Q: 738万円</title></rect><rect x="290.3" y="279.8" width="45.5" height="0.0" fill="#eda100" rx="2"><title>user課金 FY27 1Q: 9万円</title></rect><rect x="290.3" y="279.8" width="45.5" height="0.0" fill="#4a3aa7" rx="2"><title>成果報酬 FY27 1Q: 15万円</title></rect><rect x="290.3" y="275.5" width="45.5" height="2.3" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY27 1Q: 2,147万円</title></rect><rect x="363.8" y="271.9" width="45.5" height="16.1" fill="#2a78d6" rx="2"><title>スカウト前課金 FY27 2Q: 9,000万円</title></rect><rect x="363.8" y="267.0" width="45.5" height="2.9" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY27 2Q: 2,460万円</title></rect><rect x="363.8" y="266.9" width="45.5" height="0.0" fill="#eda100" rx="2"><title>user課金 FY27 2Q: 40万円</title></rect><rect x="363.8" y="266.7" width="45.5" height="0.0" fill="#4a3aa7" rx="2"><title>成果報酬 FY27 2Q: 105万円</title></rect><rect x="363.8" y="263.2" width="45.5" height="1.5" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY27 2Q: 1,718万円</title></rect><text x="386.5" y="312" text-anchor="middle" font-size="10" fill="#8a8984">27/4-6</text><text x="386.5" y="257.2" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">1.3億円</text><rect x="437.2" y="270.5" width="45.5" height="17.5" fill="#2a78d6" rx="2"><title>スカウト前課金 FY27 3Q: 9,720万円</title></rect><rect x="437.2" y="259.3" width="45.5" height="9.1" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY27 3Q: 5,535万円</title></rect><rect x="437.2" y="259.2" width="45.5" height="0.0" fill="#eda100" rx="2"><title>user課金 FY27 3Q: 88万円</title></rect><rect x="437.2" y="258.1" width="45.5" height="0.0" fill="#4a3aa7" rx="2"><title>成果報酬 FY27 3Q: 540万円</title></rect><rect x="437.2" y="255.3" width="45.5" height="0.8" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY27 3Q: 1,374万円</title></rect><rect x="510.7" y="256.8" width="45.5" height="31.2" fill="#2a78d6" rx="2"><title>スカウト前課金 FY27 4Q: 1.6億円</title></rect><rect x="510.7" y="227.4" width="45.5" height="27.4" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY27 4Q: 1.5億円</title></rect><rect x="510.7" y="226.9" width="45.5" height="0.0" fill="#eda100" rx="2"><title>user課金 FY27 4Q: 259万円</title></rect><rect x="510.7" y="222.8" width="45.5" height="2.1" fill="#4a3aa7" rx="2"><title>成果報酬 FY27 4Q: 2,040万円</title></rect><rect x="510.7" y="220.6" width="45.5" height="0.2" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY27 4Q: 1,100万円</title></rect><text x="533.5" y="312" text-anchor="middle" font-size="10" fill="#8a8984">27/10-12</text><rect x="584.1" y="240.2" width="45.5" height="47.8" fill="#2a78d6" rx="2"><title>スカウト前課金 FY28 1Q: 2.5億円</title></rect><rect x="584.1" y="193.2" width="45.5" height="45.0" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY28 1Q: 2.3億円</title></rect><rect x="584.1" y="192.7" width="45.5" height="0.0" fill="#eda100" rx="2"><title>user課金 FY28 1Q: 254万円</title></rect><rect x="584.1" y="182.1" width="45.5" height="8.6" fill="#4a3aa7" rx="2"><title>成果報酬 FY28 1Q: 5,280万円</title></rect><rect x="584.1" y="180.3" width="45.5" height="0.0" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY28 1Q: 880万円</title></rect><rect x="657.6" y="235.5" width="45.5" height="52.5" fill="#2a78d6" rx="2"><title>スカウト前課金 FY28 2Q: 2.7億円</title></rect><rect x="657.6" y="160.8" width="45.5" height="72.7" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY28 2Q: 3.7億円</title></rect><rect x="657.6" y="159.9" width="45.5" height="0.0" fill="#eda100" rx="2"><title>user課金 FY28 2Q: 461万円</title></rect><rect x="657.6" y="134.3" width="45.5" height="23.6" fill="#4a3aa7" rx="2"><title>成果報酬 FY28 2Q: 1.3億円</title></rect><rect x="657.6" y="132.9" width="45.5" height="0.0" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY28 2Q: 704万円</title></rect><text x="680.4" y="312" text-anchor="middle" font-size="10" fill="#8a8984">28/4-6</text><rect x="731.0" y="228.7" width="45.5" height="59.3" fill="#2a78d6" rx="2"><title>スカウト前課金 FY28 3Q: 3.0億円</title></rect><rect x="731.0" y="129.1" width="45.5" height="97.6" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY28 3Q: 5.0億円</title></rect><rect x="731.0" y="128.1" width="45.5" height="0.0" fill="#eda100" rx="2"><title>user課金 FY28 3Q: 519万円</title></rect><rect x="731.0" y="86.7" width="45.5" height="39.3" fill="#4a3aa7" rx="2"><title>成果報酬 FY28 3Q: 2.1億円</title></rect><rect x="731.0" y="85.6" width="45.5" height="0.0" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY28 3Q: 563万円</title></rect><rect x="804.5" y="222.0" width="45.5" height="66.0" fill="#2a78d6" rx="2"><title>スカウト前課金 FY28 4Q: 3.4億円</title></rect><rect x="804.5" y="97.4" width="45.5" height="122.6" fill="#1baf7a" rx="2"><title>AI Agentドアノック FY28 4Q: 6.2億円</title></rect><rect x="804.5" y="96.1" width="45.5" height="0.0" fill="#eda100" rx="2"><title>user課金 FY28 4Q: 659万円</title></rect><rect x="804.5" y="35.3" width="45.5" height="58.7" fill="#4a3aa7" rx="2"><title>成果報酬 FY28 4Q: 3.0億円</title></rect><rect x="804.5" y="34.4" width="45.5" height="0.0" fill="#b8b6ae" rx="2"><title>既存事業（縮退） FY28 4Q: 450万円</title></rect><text x="827.3" y="312" text-anchor="middle" font-size="10" fill="#8a8984">28/10-12</text><text x="827.3" y="28.4" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">12.7億円</text></svg>
+  <div class="tblwrap"><table><thead><tr><th>売上系統（円/Q）</th><th>FY26 2Q</th><th>FY26 4Q</th><th>FY27 2Q</th><th>FY27 4Q</th><th>FY28 1Q</th><th>FY28 4Q</th></tr></thead><tbody><tr><td>① スカウト前課金（ファネル逆算）</td><td>216万円</td><td>1,944万円</td><td>9,000万円</td><td>1.6億円</td><td>2.5億円</td><td>3.4億円</td></tr><tr><td>② AI Agentドアノック</td><td>0円</td><td>246万円</td><td>2,460万円</td><td>1.5億円</td><td>2.3億円</td><td>6.2億円</td></tr><tr><td>③ user課金（サブスク）</td><td>0円</td><td>0円</td><td>40万円</td><td>259万円</td><td>254万円</td><td>659万円</td></tr><tr><td>④ 成果報酬</td><td>0円</td><td>0円</td><td>105万円</td><td>2,040万円</td><td>5,280万円</td><td>3.0億円</td></tr><tr><td>既存事業売上（縮退）</td><td>4,194万円</td><td>2,684万円</td><td>1,718万円</td><td>1,100万円</td><td>880万円</td><td>450万円</td></tr></tbody></table></div>
+  <h3>各系統のロジック</h3>
+  <ul class="exp">
+    <li><b>① スカウト前課金：</b>データ充足UU → 開封 → 承諾 → 面談 → 内定 → 内定承諾（FY28 4Qに2,822件/Q・★KEY）。必要受注社数×ARPU月18〜41万円で逆算。</li>
+    <li><b>② AI Agentドアノック：</b>企業チャット100人超企業（B節）へintentデータを持って営業 → アポ獲得率30-45% → 受注。FY28 4Qは新規受注504社/Q・累積1,592社。</li>
+    <li><b>③ user課金：</b>最高ロイヤルUU（週5日以上×100ラリー）×課金到達率80%×転換率15-35%×月980-1,500円。金額は小さいがエンゲージメントの証明。</li>
+    <li><b>④ 成果報酬：</b>Ken経由の内定承諾×掲載企業シェア率×単価100万円。FY28 4Qに3.0億円/Q。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <div class="kicker">SECTION D</div>
+  <h2>PL（実績PL準拠）</h2>
+  <p class="summary"><b>サマリー：</b>FY26 2Q列は<b>freee実績</b>（グレー列）。粗利率81.75%を維持しながら、販管費は実績水準（人件費・家賃・委託費）から段階増にとどめ、<b>FY27 2Qに営業黒字転換、FY28 4Qに営業利益6.9億円/Q（利益率54.5%）</b>へ。</p>
+  <div class="tiles"><div class="tile"><div class="tl">黒字転換</div><div class="tv">FY27 2Q</div><div class="ts">2027年4-6月・+3,120万円</div></div><div class="tile"><div class="tl">粗利率</div><div class="tv">81.75%</div><div class="ts">実績値を全期間に適用</div></div><div class="tile"><div class="tl">営業利益（FY28 4Q）</div><div class="tv">6.9億円/Q</div><div class="ts">利益率54.5%</div></div><div class="tile"><div class="tl">売上（FY28 4Q）</div><div class="tv">12.7億円/Q</div><div class="ts">FY26 2Q比 約29倍</div></div></div>
+  <svg viewBox="0 0 880 300" role="img" style="width:100%;height:auto"><line x1="64" y1="256.2" x2="864" y2="256.2" stroke="rgba(31,56,100,0.35)" stroke-width="1.6"/><text x="56" y="260.2" text-anchor="end" font-size="11" fill="#8a8984">+0.0億</text><line x1="64" y1="194.7" x2="864" y2="194.7" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="56" y="198.7" text-anchor="end" font-size="11" fill="#8a8984">+2.0億</text><line x1="64" y1="133.3" x2="864" y2="133.3" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="56" y="137.3" text-anchor="end" font-size="11" fill="#8a8984">+4.0億</text><line x1="64" y1="71.9" x2="864" y2="71.9" stroke="rgba(31,56,100,0.10)" stroke-width="1"/><text x="56" y="75.9" text-anchor="end" font-size="11" fill="#8a8984">+6.0億</text><rect x="78.5" y="256.2" width="43.6" height="12.0" fill="#e34948" rx="2"><title>営業利益 FY26 2Q: -3,917万円（-88.8%）</title></rect><text x="100.4" y="292" text-anchor="middle" font-size="10" fill="#8a8984">26/4-6</text><rect x="151.3" y="256.2" width="43.6" height="9.6" fill="#e34948" rx="2"><title>営業利益 FY26 3Q: -3,138万円（-69.7%）</title></rect><rect x="224.0" y="256.2" width="43.6" height="8.1" fill="#e34948" rx="2"><title>営業利益 FY26 4Q: -2,648万円（-54.3%）</title></rect><text x="245.8" y="292" text-anchor="middle" font-size="10" fill="#8a8984">26/10-12</text><rect x="296.7" y="256.2" width="43.6" height="3.8" fill="#e34948" rx="2"><title>営業利益 FY27 1Q: -1,246万円（-17.2%）</title></rect><rect x="369.5" y="246.6" width="43.6" height="9.6" fill="#2a78d6" rx="2"><title>営業利益 FY27 2Q: 3,120万円（23.4%）</title></rect><text x="391.3" y="292" text-anchor="middle" font-size="10" fill="#8a8984">27/4-6</text><rect x="442.2" y="238.6" width="43.6" height="17.5" fill="#2a78d6" rx="2"><title>営業利益 FY27 3Q: 5,706万円（33.1%）</title></rect><rect x="514.9" y="214.2" width="43.6" height="42.0" fill="#2a78d6" rx="2"><title>営業利益 FY27 4Q: 1.4億円（39.6%）</title></rect><text x="536.7" y="292" text-anchor="middle" font-size="10" fill="#8a8984">27/10-12</text><rect x="587.6" y="174.5" width="43.6" height="81.7" fill="#2a78d6" rx="2"><title>営業利益 FY28 1Q: 2.7億円（48.7%）</title></rect><rect x="660.4" y="126.3" width="43.6" height="129.8" fill="#2a78d6" rx="2"><title>営業利益 FY28 2Q: 4.2億円（54.1%）</title></rect><text x="682.2" y="292" text-anchor="middle" font-size="10" fill="#8a8984">28/4-6</text><rect x="733.1" y="82.7" width="43.6" height="173.5" fill="#2a78d6" rx="2"><title>営業利益 FY28 3Q: 5.6億円（55.5%）</title></rect><rect x="805.8" y="43.5" width="43.6" height="212.6" fill="#2a78d6" rx="2"><title>営業利益 FY28 4Q: 6.9億円（54.5%）</title></rect><text x="827.6" y="292" text-anchor="middle" font-size="10" fill="#8a8984">28/10-12</text><text x="391.3" y="236.6" text-anchor="middle" font-size="11" font-weight="700" fill="#008300">黒字転換 +3,120万円</text><text x="827.6" y="35.5" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3864">6.9億円</text></svg>
+  <div class="tblwrap"><table><thead><tr><th>PL（円/Q）</th><th>FY26 2Q</th><th>FY26 4Q</th><th>FY27 2Q</th><th>FY27 4Q</th><th>FY28 1Q</th><th>FY28 4Q</th></tr></thead><tbody><tr><td>売上高 計</td><td>4,410万円</td><td>4,874万円</td><td>1.3億円</td><td>3.5億円</td><td>5.5億円</td><td>12.7億円</td></tr><tr><td>売上総利益</td><td>3,605万円</td><td>3,985万円</td><td>1.1億円</td><td>2.8億円</td><td>4.5億円</td><td>10.4億円</td></tr><tr><td>販管費 計</td><td>7,522万円</td><td>6,633万円</td><td>7,771万円</td><td>1.5億円</td><td>1.8億円</td><td>3.5億円</td></tr><tr><td>営業利益</td><td>-3,917万円</td><td>-2,648万円</td><td>3,120万円</td><td>1.4億円</td><td>2.7億円</td><td>6.9億円</td></tr><tr><td>営業利益率</td><td>-88.8%</td><td>-54.3%</td><td>23.4%</td><td>39.6%</td><td>48.7%</td><td>54.5%</td></tr></tbody></table></div>
+  <ul class="exp">
+    <li><b>説明：</b>赤いバー＝営業赤字（投資フェーズ）。赤字の総額はFY26 2Q〜FY27 1Qの4四半期で約▲1.1億円に収まる設計で、これが実質の追加投資額です。</li>
+    <li>販管費の主要科目（人件費32.7M/Q・家賃5.6M/Q等）は2026年4-6月の実績値を起点に、売上の伸びよりも緩やかに増やしています。営業レバレッジが利益率54.5%の源泉です。</li>
+    <li>既存事業売上（役務収益）は毎四半期20%減の縮退を織り込み、新規4系統への依存度を段階的に高めます。</li>
+  </ul>
+</section>
+
+<footer>
+  出典：<a href="https://docs.google.com/spreadsheets/d/1Csvk-ne_MOOCNFdS_GhwIAFLvPcA0ibJ7k1mlyRJMcE/edit#gid=1503925677">📍事業計画モデルv4（Google Sheets）</a>／
+  実績値＝2026年4-6月（PL: freee月次推移、ユーザー指標: Redash実測）／月次展開は「📍事業計画モデルv5（月次）」シート参照。<br>
+  マイルストーン＝シート上の太字セル、赤字＝営業赤字表現。生成日：2026-07-20（数値はシート更新で変わり得ます）
+</footer>
+</div></body></html>
